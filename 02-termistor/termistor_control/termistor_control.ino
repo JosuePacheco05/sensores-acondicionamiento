@@ -1,16 +1,14 @@
-// Definición de pines
+// Pines del puente H y del calefactor
 #define EN 2       // Activador (PD0 → Pin 2)
 #define IN_1 3     // Sentido de giro 1 (PD1 → Pin 3)
 #define IN_2 4     // Sentido de giro 2 (PD2 → Pin 4)
 #define Calefactor 5 // Puerto para el calefactor (PD3 → Pin 5)
 
-// Definiciones
-#define VREF 5.0   // Voltaje de referencia para ADC
+#define VREF 5.0   // el ADC usa los 5 V del Arduino como referencia
 #define Canal_ADC A0 // Canal de lectura del sensor LM335
 
-// Inicialización
 void setup() {
-    Serial.begin(2400); // Inicializar comunicación serial
+    Serial.begin(2400);
 
     pinMode(EN, OUTPUT);
     pinMode(IN_1, OUTPUT);
@@ -23,24 +21,23 @@ void setup() {
     digitalWrite(Calefactor, LOW);
 }
 
-// Leer temperatura del LM335
+// El LM335 da 10 mV por kelvin
 float Read_Temperature() {
-    uint16_t adc_value = analogRead(Canal_ADC); // Leer ADC (0-1023)
-    float V = (adc_value * VREF) / 1023.0;      // Convertir a voltaje
-    float T_K = (V * 1000) / 10;                // Convertir a Kelvin
-    float T_C = T_K - 273.15;                   // Convertir a °C
+    uint16_t adc_value = analogRead(Canal_ADC); // 0-1023
+    float V = (adc_value * VREF) / 1023.0;
+    float T_K = (V * 1000) / 10;                // mV / 10 = K
+    float T_C = T_K - 273.15;
     return T_C;
 }
 
 void loop() {
     float temperatura = Read_Temperature();
 
-    // Enviar temperatura por Serial
     Serial.print("La temperatura actual es de: ");
     Serial.print(temperatura, 2);
     Serial.println("°C");
 
-    delay(900); // Espera 900ms
+    delay(900);
 
     if (temperatura >= 40) {
         digitalWrite(EN, HIGH);

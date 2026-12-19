@@ -3,9 +3,9 @@ const int in2 = 10;           // IN2 del L298N
 const int enablePin = 5;      // ENA del L298N (PWM)
 const int sensorPin = 2;      // Sensor inductivo
 
-int sentidoHorario = true;    // Comienza en sentido horario
-bool estadoSensorPrevio = false;  // Guarda el estado previo
-int velocidadPWM = 150;       // Ajusta la velocidad (0-255)
+int sentidoHorario = true;
+bool estadoSensorPrevio = false;
+int velocidadPWM = 150;       // 0-255
 
 void setup() {
   pinMode(in1, OUTPUT);
@@ -40,6 +40,6 @@ void loop() {
     }
   }
 
-  estadoSensorPrevio = estadoSensor;  // Actualiza estado previo
-  delay(100);  // Estabiliza la lectura del sensor
+  estadoSensorPrevio = estadoSensor;
+  delay(100);  // deja que se estabilice la lectura del sensor
 }

@@ -1,16 +1,16 @@
 #include "HX711.h"
 #include <Wire.h>
 #include <LiquidCrystal_I2C.h>
-#include <avr/wdt.h>  // <-- Librería para usar el Watchdog
+#include <avr/wdt.h>  // watchdog, para reiniciar con la tecla B
 
-// ------------------- CONFIGURACIÓN INICIAL -------------------
+// HX711 de la celda de carga
 const int DOUT = A1;
 const int CLK = A0;
 
 LiquidCrystal_I2C lcd(0x27, 16, 2);
 HX711 balanza;
 
-// ------------------- TECLADO MATRICIAL -------------------
+// Teclado matricial
 const byte ROWS = 4;
 const byte COLS = 4;
 char keymap[ROWS][COLS] = {
@@ -22,7 +22,7 @@ char keymap[ROWS][COLS] = {
 byte rowPins[ROWS] = {54, 55, 56, 57}; // PA0–PA3
 byte colPins[COLS] = {58, 59, 60, 61}; // PA4–PA7
 
-// ------------------- VARIABLES DE CONTROL -------------------
+// Variables de control
 String entradaUmbral = "";
 float umbralPesoKg = 0.0;
 bool metaConfirmada = false;
@@ -38,7 +38,7 @@ void setup() {
 
   // Balanza
   balanza.begin(DOUT, CLK);
-  balanza.set_scale(-419410.25);  // Ajusta este valor a tu sensor
+  balanza.set_scale(-419410.25);  // factor de nuestra celda; con otra celda hay que recalibrarlo
   balanza.tare(20);
 
   // Teclado (registro)
@@ -58,23 +58,22 @@ void setup() {
 }
 
 void loop() {
-  float peso = balanza.get_units(20);  // Leer peso actual
+  float peso = balanza.get_units(20);  // promedio de 20 lecturas
 
-  // Mostrar peso en LCD
   lcd.setCursor(0, 0);
   lcd.print("Peso: ");
   lcd.print(peso, 2);
   lcd.print("kg   ");
 
-  leerTeclado(); // Verificar entradas
+  leerTeclado();
 
   if (metaConfirmada) {
-    if (peso >= (umbralPesoKg - 0.025)) {  // <-- Ajuste: cerrar 25g antes
-      PORTD = 0b00000000; // PD2 en HIGH (LED apagado o relé cerrado)
+    if (peso >= (umbralPesoKg - 0.025)) {  // cierra 25 g antes de la meta
+      PORTD = 0b00000000; // PD2 en LOW: se corta el llenado
       lcd.setCursor(0, 1);
       lcd.print("Meta alcanzada! ");
     } else {
-      PORTD = 0b00000100; // PD2 en LOW (LED encendido o relé abierto)
+      PORTD = 0b00000100; // PD2 en HIGH: sigue llenando
       lcd.setCursor(0, 1);
       lcd.print("Meta: ");
       lcd.print(umbralPesoKg, 2);

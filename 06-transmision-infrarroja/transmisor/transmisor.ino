@@ -32,6 +32,6 @@ void loop() {
     
     // Envía el código NEC: (dirección 0x00, comando = tecla, sin repeticiones)
     IrSender.sendNEC(0x00, (uint32_t)key, 0);
-    delay(100);  // Pequeña pausa para evitar rebotes
+    delay(100);  // antirrebote del teclado
   }
 }

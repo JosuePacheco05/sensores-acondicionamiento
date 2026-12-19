@@ -8,7 +8,6 @@ void setup() {
   Serial.begin(9600);
   IrReceiver.begin(11);  // KY-022 en el pin 11 (sin ENABLE_LED_FEEDBACK en v3.x)
 
-  // Inicialización del LCD
   lcd.init();
   lcd.backlight();
   lcd.clear();
@@ -18,7 +17,7 @@ void setup() {
 
 void loop() {
   if (IrReceiver.decode()) {
-    lcd.clear();  // Limpia la pantalla solo cuando llega una señal nueva
+    lcd.clear();  // solo cuando llega algo nuevo, si no parpadea
 
     // Verifica si el protocolo es NEC (el mismo que usa el transmisor)
     if (IrReceiver.decodedIRData.protocol == NEC) {
@@ -38,7 +37,7 @@ void loop() {
       lcd.print("Señal IR no reconocida");
     }
 
-    delay(100);  // Pequeña pausa para evitar saturación
-    IrReceiver.resume();  // Prepara el receptor para la siguiente señal
+    delay(100);
+    IrReceiver.resume();
   }
 }
